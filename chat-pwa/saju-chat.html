@@ -5501,15 +5501,23 @@ body.seoyun-video-chat .chat-full .saju-scene{
    Keep her face, torso and upper desk untouched, and leave Jiyun unchanged. */
 body.seoyun-video-chat .chat-full .saju-scene::after{
   z-index:2!important;
+  /* A longer eased falloff removes the visible horizontal cutoff at the desk.
+     The top 60% stays clear so the counselor's face stays bright. */
   background:linear-gradient(180deg,
     rgba(23,21,19,0) 0%,
-    rgba(23,21,19,0) 72%,
-    rgba(23,21,19,.12) 78%,
-    rgba(23,21,19,.34) 84%,
-    rgba(23,21,19,.68) 90%,
-    rgba(23,21,19,.95) 94%,
-    #171513 98%,
+    rgba(23,21,19,0) 60%,
+    rgba(23,21,19,.035) 67%,
+    rgba(23,21,19,.10) 73%,
+    rgba(23,21,19,.22) 79%,
+    rgba(23,21,19,.40) 85%,
+    rgba(23,21,19,.61) 90%,
+    rgba(23,21,19,.81) 94%,
+    rgba(23,21,19,.96) 98%,
     #171513 100%)!important;
+}
+/* Match the lower video boundary to the surrounding chat canvas. */
+body.seoyun-video-chat .chat-full .saju-scene{
+  background:#171513!important;
 }
 /* The Jiyun welcome overlay is reused structurally for Seo-yun, but its large
    220px-tall vignette reaches the face. Keep just the localized readable bubble. */
