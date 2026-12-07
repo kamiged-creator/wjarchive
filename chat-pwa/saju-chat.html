@@ -5659,8 +5659,9 @@ body.doyun-video-chat .chat-full .saju-scene::after{
   object-fit:cover!important;
   object-position:center 22%!important;
   pointer-events:none!important;
-  /* Slightly enlarge both films equally so the handoff keeps identical framing. */
-  transform:scale(1.09);
+  /* Match the specialists' portrait scale: enlarge both films and lift
+     the counselor slightly, keeping greeting-to-idle framing identical. */
+  transform:translateY(-12px) scale(1.13);
   transform-origin:center 44%;
   transition:opacity 300ms ease;
 }
