@@ -5524,6 +5524,20 @@ body.seoyun-video-chat .chat-full .jiyun-welcome-overlay .jiyun-welcome-copy{
   transition:opacity 420ms ease
 }
 body.seoyun-video-chat .chat-full .saju-scene.seoyun-frame-ready #seoyunSceneVideo{opacity:1}
+/* Match Jiyun's vertical framing without stretching the counselor or moving
+   greeting and selection controls. Only the Seo-yun video is moved. */
+body.seoyun-video-chat:not(.ara-keyboard-open) .chat-full .saju-scene #seoyunSceneVideo{
+  top:-24px!important;
+  height:calc(100% + 24px)!important;
+  object-fit:cover!important;
+  object-position:center 24%!important;
+}
+@media(max-height:650px){
+  body.seoyun-video-chat:not(.ara-keyboard-open) .chat-full .saju-scene #seoyunSceneVideo{
+    top:-16px!important;
+    height:calc(100% + 16px)!important;
+  }
+}
 body.seoyun-video-chat .chat-full .messages{
   background:transparent!important;min-height:0!important;
   padding:66px 16px 18px!important;gap:9px!important;overflow-y:auto!important
