@@ -5497,12 +5497,14 @@ body.seoyun-video-chat .chat-full .saju-scene{
 /* Keep Seo-yun's face and pink hanbok bright; darken only the lower desk area.
    Scoped to Seo-yun so Jiyun's independent scene stays unchanged. */
 body.seoyun-video-chat .chat-full .saju-scene::after{
+  z-index:2!important;
   background:linear-gradient(180deg,
     transparent 0%,
-    transparent 72%,
-    rgba(23,21,19,.08) 82%,
-    rgba(23,21,19,.24) 93%,
-    rgba(23,21,19,.42) 100%)!important;
+    transparent 69%,
+    rgba(23,21,19,.05) 73%,
+    rgba(23,21,19,.22) 83%,
+    rgba(23,21,19,.53) 94%,
+    rgba(23,21,19,.78) 100%)!important;
 }
 /* The Jiyun welcome overlay is reused structurally for Seo-yun, but its large
    220px-tall vignette reaches the face. Keep just the localized readable bubble. */
@@ -5518,8 +5520,10 @@ body.seoyun-video-chat .chat-full .jiyun-welcome-overlay{
 body.seoyun-video-chat .chat-full .jiyun-welcome-overlay .jiyun-welcome-copy{
   background:rgba(40,29,23,.58)!important;
 }
+/* Keep the lower fade IN FRONT of the film: the previous z-index:4
+   placed the video over the overlay and hid the gradient. */
 .saju-scene #seoyunSceneVideo{
-  z-index:4;opacity:0;pointer-events:none!important;
+  z-index:1;opacity:0;pointer-events:none!important;
   object-fit:cover!important;object-position:center 24%!important;
   transition:opacity 420ms ease
 }
@@ -5531,6 +5535,8 @@ body.seoyun-video-chat:not(.ara-keyboard-open) .chat-full .saju-scene #seoyunSce
   height:calc(100% + 24px)!important;
   object-fit:cover!important;
   object-position:center 24%!important;
+  transform:scale(1.03);
+  transform-origin:center 43%;
 }
 @media(max-height:650px){
   body.seoyun-video-chat:not(.ara-keyboard-open) .chat-full .saju-scene #seoyunSceneVideo{
