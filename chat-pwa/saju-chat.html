@@ -5496,32 +5496,20 @@ body.seoyun-video-chat .chat-full .saju-scene{
 }
 /* Keep Seo-yun's face and pink hanbok bright; darken only the lower desk area.
    Scoped to Seo-yun so Jiyun's independent scene stays unchanged. */
-/* Seo-yun's source video carries a small diamond mark at lower right.
-   Soften only that tiny desk area in the browser; source video stays unchanged. */
-body.seoyun-video-chat .chat-full .saju-scene::before{
-  content:"";
-  display:block;
-  position:absolute;
-  z-index:5;
-  right:8.5%;
-  bottom:2.8%;
-  width:clamp(78px,15vw,112px);
-  height:clamp(78px,15vw,112px);
-  pointer-events:none;
-  -webkit-backdrop-filter:blur(23px);
-  backdrop-filter:blur(23px);
-  -webkit-mask-image:radial-gradient(ellipse at center,#000 0%,#000 28%,rgba(0,0,0,.78) 52%,transparent 76%);
-  mask-image:radial-gradient(ellipse at center,#000 0%,#000 28%,rgba(0,0,0,.78) 52%,transparent 76%);
-}
+/* Seo-yun: no localized blur. Use one continuous, bottom-only fade to
+   conceal the source video's lower-right diamond without a visible patch.
+   Keep her face, torso and upper desk untouched, and leave Jiyun unchanged. */
 body.seoyun-video-chat .chat-full .saju-scene::after{
   z-index:2!important;
   background:linear-gradient(180deg,
-    transparent 0%,
-    transparent 69%,
-    rgba(23,21,19,.05) 73%,
-    rgba(23,21,19,.22) 83%,
-    rgba(23,21,19,.53) 94%,
-    rgba(23,21,19,.78) 100%)!important;
+    rgba(23,21,19,0) 0%,
+    rgba(23,21,19,0) 72%,
+    rgba(23,21,19,.12) 78%,
+    rgba(23,21,19,.34) 84%,
+    rgba(23,21,19,.68) 90%,
+    rgba(23,21,19,.95) 94%,
+    #171513 98%,
+    #171513 100%)!important;
 }
 /* The Jiyun welcome overlay is reused structurally for Seo-yun, but its large
    220px-tall vignette reaches the face. Keep just the localized readable bubble. */
