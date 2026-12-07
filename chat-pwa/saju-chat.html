@@ -5496,6 +5496,23 @@ body.seoyun-video-chat .chat-full .saju-scene{
 }
 /* Keep Seo-yun's face and pink hanbok bright; darken only the lower desk area.
    Scoped to Seo-yun so Jiyun's independent scene stays unchanged. */
+/* Seo-yun's source video carries a small diamond mark at lower right.
+   Soften only that tiny desk area in the browser; source video stays unchanged. */
+body.seoyun-video-chat .chat-full .saju-scene::before{
+  content:"";
+  display:block;
+  position:absolute;
+  z-index:5;
+  right:8.5%;
+  bottom:2.8%;
+  width:clamp(78px,15vw,112px);
+  height:clamp(78px,15vw,112px);
+  pointer-events:none;
+  -webkit-backdrop-filter:blur(23px);
+  backdrop-filter:blur(23px);
+  -webkit-mask-image:radial-gradient(ellipse at center,#000 0%,#000 28%,rgba(0,0,0,.78) 52%,transparent 76%);
+  mask-image:radial-gradient(ellipse at center,#000 0%,#000 28%,rgba(0,0,0,.78) 52%,transparent 76%);
+}
 body.seoyun-video-chat .chat-full .saju-scene::after{
   z-index:2!important;
   background:linear-gradient(180deg,
