@@ -257,6 +257,9 @@
     .empty{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px}
     .msg{display:flex;flex-direction:row;align-items:flex-start;gap:8px;margin:0 0 14px}
     .msg.mine{flex-direction:row-reverse}
+    .msg.msg-soft-enter{animation:club-message-enter .28s cubic-bezier(.22,.75,.3,1) both}
+    @keyframes club-message-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    @media(prefers-reduced-motion:reduce){.msg.msg-soft-enter{animation:none}}
     .msg-content{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:calc(82% - 42px)}
     .msg.mine .msg-content{align-items:flex-end}
     .msg-avatar{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--paper) 70%,var(--soft));border:1px solid var(--bubble-border);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:17px;overflow:hidden}
@@ -2039,15 +2042,30 @@
     session=null;lastId=0;lastSyncAt='';
   }
   let followLatestAfterEntry=false;
-  function scrollToNewest(){
+  let newestScrollFrame=0;
+  function cancelNewestScroll(){
+    if(newestScrollFrame)cancelAnimationFrame(newestScrollFrame);
+    newestScrollFrame=0;
+  }
+  function scrollToNewest(smooth=false){
     if(!els.chatCard.classList.contains('show'))return;
-    els.messages.scrollTop=els.messages.scrollHeight;
+    cancelNewestScroll();
+    if(!smooth||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      els.messages.scrollTop=els.messages.scrollHeight;
+      return;
+    }
+    newestScrollFrame=requestAnimationFrame(()=>{
+      newestScrollFrame=0;
+      if(els.chatCard.classList.contains('show'))
+        els.messages.scrollTo({top:els.messages.scrollHeight,behavior:'smooth'});
+    });
   }
   const entryLayoutObserver=typeof ResizeObserver==='function'
     ? new ResizeObserver(()=>{if(followLatestAfterEntry)scrollToNewest()})
     : null;
   function stopEntryAutoScroll(){
     followLatestAfterEntry=false;
+    cancelNewestScroll();
     entryLayoutObserver?.disconnect();
   }
   function showChat(){
@@ -2127,10 +2145,11 @@
   window.addEventListener('resize',()=>{
     document.querySelectorAll('#messages .bubble').forEach(updateLongMessage);
   },{passive:true});
-  function appendMessages(items){
+  function appendMessages(items,{initial=false,forceFollow=false}={}){
     if(!Array.isArray(items)||!items.length)return;
     const empty=document.getElementById('emptyState');if(empty)empty.remove();
     const nearBottom=els.messages.scrollHeight-els.messages.scrollTop-els.messages.clientHeight<90;
+    let added=false;
     for(let index=0;index<items.length;index++){
       const m=items[index];
       if(document.getElementById('msg-'+m.id))continue;
@@ -2182,11 +2201,12 @@
       avatar.dataset.loadingPriority=index>=items.length-12?'eager':'lazy';
       paintMessageAvatar(avatar,memberAvatars.get(String(m.member_id))||null);
       wrap.append(avatar,content);
-      els.messages.appendChild(wrap);
-      if(followLatestAfterEntry)entryLayoutObserver?.observe(wrap);
+      if(!initial)wrap.classList.add('msg-soft-enter');
+      els.messages.appendChild(wrap);added=true;
+      if(followLatestAfterEntry&&initial)entryLayoutObserver?.observe(wrap);
       if(m.message_type!=='image')updateLongMessage(wrap.querySelector('.bubble'));
     }
-    if(nearBottom)els.messages.scrollTop=els.messages.scrollHeight;
+    if(added&&(nearBottom||forceFollow))scrollToNewest(!initial);
   }
   async function loadMessages(initial){
     if(!session||busy)return;busy=true;
@@ -2219,7 +2239,8 @@
       if(session&&data.myAvatarUrl!==undefined&&session.member.avatar_url!==data.myAvatarUrl){
         updateMyAvatar(data.myAvatarUrl);
       }
-      appendMessages(data.messages);
+      if(!initial&&lastId>0)stopEntryAutoScroll();
+      appendMessages(data.messages,{initial});
       // No alert for the initial history or our own messages. Only newly received messages.
       if(!initial&&Array.isArray(data.messages)&&data.messages.some(m=>String(m.member_id)!==String(session.member.id))){
         playBokjakSound();
@@ -2320,7 +2341,7 @@
     els.sendBtn.disabled=true;
     try{
       const data=await api({action:'chat-send',memberId:session.member.id,sessionToken:session.sessionToken,message});
-      els.messageInput.value='';resizeMessageInput();appendMessages(data.message?[data.message]:[]);els.messages.scrollTop=els.messages.scrollHeight;
+      els.messageInput.value='';resizeMessageInput();stopEntryAutoScroll();appendMessages(data.message?[data.message]:[],{forceFollow:true});
     }catch(e){alert(e.message)}finally{
       els.sendBtn.disabled=false;
       if(window.matchMedia && window.matchMedia('(pointer:coarse)').matches){
@@ -2442,7 +2463,7 @@
         action:'chat-send',memberId:session.member.id,sessionToken:session.sessionToken,
         messageType:'image',message:'사진',imageUrl:uploaded.url,imageFileId:uploaded.fileId
       });
-      appendMessages(sent.message?[sent.message]:[]);els.messages.scrollTop=els.messages.scrollHeight;
+      stopEntryAutoScroll();appendMessages(sent.message?[sent.message]:[],{forceFollow:true});
     }catch(e){alert(e.message||'사진 업로드에 실패했습니다.')}
     finally{els.photoInput.value='';els.photoBtn.disabled=false;els.sendBtn.disabled=false}
   }
