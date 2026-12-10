@@ -5689,5 +5689,31 @@ body.doyun-video-chat .chat-full .jiyun-welcome-overlay .jiyun-welcome-copy{
   .saju-scene #doyunGreetingVideo,.saju-scene #doyunIdleVideo{transition:none}
 }
 </style>
+<style>
+/* Jiyun birth-year dock only: wider input, compact navigation, unchanged touch height. */
+body.jiyun-video-chat .chat-full .guided-quickbar.guided-year-step{
+  padding-top:5px!important;
+  padding-bottom:3px!important;
+}
+body.jiyun-video-chat .chat-full .guided-quickbar.guided-year-step .guided-controls{
+  grid-template-columns:minmax(0,1fr) 62px 62px;
+  gap:6px;
+  width:100%;
+  max-width:420px;
+  margin-inline:auto;
+}
+body.jiyun-video-chat .chat-full .guided-quickbar.guided-year-step .guided-input{
+  min-width:0;
+  height:44px;
+  min-height:44px;
+  font-size:16px;
+}
+body.jiyun-video-chat .chat-full .guided-quickbar.guided-year-step .guided-back,
+body.jiyun-video-chat .chat-full .guided-quickbar.guided-year-step .guided-choice{
+  height:44px;
+  min-height:44px;
+  font-size:14px;
+}
+</style>
 </body>
 </html>
