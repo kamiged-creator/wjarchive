@@ -432,7 +432,12 @@
    lastRenderKey='';
    renderMessages();
  });
- function renderMessages(forceBottom=false){
+ function scrollClubLatest(smooth){
+   if(smooth&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof feed.scrollTo==='function'){
+     feed.scrollTo({top:feed.scrollHeight,behavior:'smooth'});
+   }else feed.scrollTop=feed.scrollHeight;
+ }
+ function renderMessages(forceBottom=false,smooth=false){
    if(pane.hidden)return;
    const items=confirmedRows.slice();
    if(optimisticMessage&&!items.some(row=>optimisticMessage.id&&String(row.id)===String(optimisticMessage.id))){
@@ -445,10 +450,11 @@
    const key=JSON.stringify([ownPortrait,items.map(row=>[row.id||'',row.nickname||'',row.body||'',
      row.created_at||'',row.avatarUrl||'',row.imageUrl||'',row.isMine===true,row.pending===true])]);
    if(key===lastRenderKey){
-     if(forceBottom)feed.scrollTop=feed.scrollHeight;
+     if(forceBottom)scrollClubLatest(smooth);
      return;
    }
-   const atBottom=feed.scrollHeight-feed.clientHeight-feed.scrollTop<100;
+   const previousTop=feed.scrollTop;
+   const atBottom=feed.scrollHeight-feed.clientHeight-previousTop<100;
    lastRenderKey=key;
    feed.replaceChildren();
    if(!items.length){
@@ -514,7 +520,7 @@
      const article=document.createElement('article');
      article.className='club-post';
      if(row.isMine===true)article.classList.add('mine');
-     if(row.pending===true)article.classList.add('pending');
+     // Only the status label changes while sending; keep the text at full contrast.
      const meta=document.createElement('div');
      meta.className='club-post-meta';
      const name=document.createElement('strong');
@@ -543,7 +549,9 @@
      messageRow.append(avatar,article);
      feed.appendChild(messageRow);
    }
-   if(atBottom||forceBottom)feed.scrollTop=feed.scrollHeight;
+   // Rebuilding rows can reset the scroll position; preserve it before following.
+   if(feed.scrollTop!==previousTop)feed.scrollTop=previousTop;
+   if(atBottom||forceBottom)scrollClubLatest(smooth);
  }
  // On entry, photos expand asynchronously and may otherwise push recent
  // messages out of view. Follow content-height changes until images settle,
@@ -590,11 +598,16 @@
    snap();
    requestAnimationFrame(()=>{snap();requestAnimationFrame(snap)});
  }
- // Manual scrolling always wins over automatic entry positioning.
- feed.addEventListener('pointerdown',stopEntryFollow,{passive:true});
- feed.addEventListener('touchstart',stopEntryFollow,{passive:true});
- feed.addEventListener('wheel',stopEntryFollow,{passive:true});
- feed.addEventListener('keydown',stopEntryFollow);
+ // Manual interaction with history also wins over a delayed send acknowledgment.
+ let historyInteraction=0;
+ function onClubHistoryInteraction(){
+   historyInteraction++;
+   stopEntryFollow();
+ }
+ feed.addEventListener('pointerdown',onClubHistoryInteraction,{passive:true});
+ feed.addEventListener('touchstart',onClubHistoryInteraction,{passive:true});
+ feed.addEventListener('wheel',onClubHistoryInteraction,{passive:true});
+ feed.addEventListener('keydown',onClubHistoryInteraction);
  async function loadMessages(){
    if(busy||membership!=='approved'||pane.hidden||sending)return;
    busy=true;
@@ -606,7 +619,7 @@
      if(optimisticMessage?.id&&confirmedRows.some(row=>String(row.id)===String(optimisticMessage.id))){
        optimisticMessage=null;
      }
-     renderMessages();
+     renderMessages(false,true);
    }catch(e){
      if(generation!==roomGeneration)return;
      if(e.statusCode===401||e.statusCode===403){
@@ -897,6 +910,7 @@
    sending=true;sendBtn.disabled=true;attachBtn.disabled=true;removePhotoBtn.disabled=true;
    hideAttachMenu();
    const generation=roomGeneration;
+   const interactionAtSend=historyInteraction;
    const draft={
      id:null,nickname:sharedProfile?.nickname||'나',body:message||'사진',
      imageUrl:photo?photoPreviewUrl:null,
@@ -904,7 +918,8 @@
      avatarUrl:sharedProfile?.avatar_url||null,pending:true
    };
    optimisticMessage=draft;chatFeedback.textContent='';input.value='';resizeClubComposer();
-   renderMessages(true);
+   stopEntryFollow();
+   renderMessages(true,true);
    if(wasTyping){input.focus({preventScroll:true});syncClubInputFocus();keepLatestVisibleWhileTyping()}
    try{
      const uploaded=photo?await uploadClubPhoto(photo):null;
@@ -914,7 +929,7 @@
      draft.created_at=response.message?.created_at||draft.created_at;
      if(uploaded)draft.imageUrl=response.message?.imageUrl||uploaded.url;
      draft.pending=false;
-     renderMessages(true);
+     renderMessages(interactionAtSend===historyInteraction,true);
      if(photo)clearPhotoSelection();
    }catch(err){
      if(generation!==roomGeneration)return;
