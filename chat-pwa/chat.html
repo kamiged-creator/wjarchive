@@ -258,7 +258,7 @@
     .msg{display:flex;flex-direction:row;align-items:flex-start;gap:8px;margin:0 0 14px}
     .msg.mine{flex-direction:row-reverse}
     .msg.msg-soft-enter{animation:club-message-enter .28s cubic-bezier(.22,.75,.3,1) both}
-    @keyframes club-message-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes club-message-enter{from{transform:translateY(6px)}to{transform:translateY(0)}}
     @media(prefers-reduced-motion:reduce){.msg.msg-soft-enter{animation:none}}
     .msg-content{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:calc(82% - 42px)}
     .msg.mine .msg-content{align-items:flex-end}
