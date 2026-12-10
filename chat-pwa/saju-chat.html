@@ -2025,6 +2025,14 @@ function makeSajuChatResults(profiles,key){
   const starting=sajuResultRow("bot",selected.id==="jian"?"지윤이 사주를 살펴보고 있어요…":"출생 정보를 확인했어. 🌸 만세력으로 차근차근 살펴볼게.",true);
   root.append(starting);
   const startingBubble=starting.querySelector(".bubble");
+  function showJiyunReadingLoading(){
+    startingBubble.textContent="지윤이 사주를 살펴보고 있어요";
+    const dots=makeEl("span","jiyun-reading-loading-dots");
+    dots.setAttribute("aria-hidden","true");
+    for(let i=0;i<3;i++)dots.append(makeEl("span","jiyun-reading-loading-dot"));
+    startingBubble.append(dots);
+  }
+  if(selected.id==="jian")showJiyunReadingLoading();
   const actions=makeEl("div","saju-chat-actions");
   const edit=makeEl("button","saju-chat-edit",selected.id==="jian"?"정보 수정":"정보 수정하기");
   edit.type="button";
@@ -2164,7 +2172,8 @@ function makeSajuChatResults(profiles,key){
     startingBubble.textContent="만세력 모듈을 불러오지 못했어. 새로고침하고 다시 시도해 줘.";
     root.append(actions);return root;
   }
-  startingBubble.textContent=selected.id==="jian"?"지윤이 사주를 살펴보고 있어요…":"만세력 사주팔자를 계산하고 있어…";
+  if(selected.id==="jian")showJiyunReadingLoading();
+  else startingBubble.textContent="만세력 사주팔자를 계산하고 있어…";
   Promise.all(profiles.map(p=>engine.calculate(p))).then(async charts=>{
     if(!isCurrent())return;
     const messages=[],technical=[];
@@ -2190,7 +2199,7 @@ function makeSajuChatResults(profiles,key){
       technical.push("🤝 두 사람의 전통 궁합 비교\n"+engine.compatibility(charts[0],charts[1]));
     }
     if(selected.id==="jian"&&jiyunIntroConsent[key]===true){
-      startingBubble.textContent="지윤이 사주를 살펴보고 있어요…";
+      showJiyunReadingLoading();
       try{
         const flow=await engine.calculateFlows(charts[0]).catch(()=>null);
         if(!isCurrent())return;
@@ -5713,6 +5722,27 @@ body.jiyun-video-chat .chat-full .guided-quickbar.guided-year-step .guided-choic
   height:44px;
   min-height:44px;
   font-size:14px;
+}
+</style>
+<style>
+/* Jiyun report loading: gentle inline golden dots, no layout shift. */
+.jiyun-reading-loading-dots{
+  display:inline-flex;align-items:center;gap:4px;margin-left:6px;
+  vertical-align:middle;white-space:nowrap;
+}
+.jiyun-reading-loading-dot{
+  display:block;width:4px;height:4px;border-radius:50%;
+  background:#c4a477;opacity:.42;
+  animation:jiyun-reading-dot-pulse 1.5s ease-in-out infinite;
+}
+.jiyun-reading-loading-dot:nth-child(2){animation-delay:.2s}
+.jiyun-reading-loading-dot:nth-child(3){animation-delay:.4s}
+@keyframes jiyun-reading-dot-pulse{
+  0%,65%,100%{opacity:.35;transform:translateY(0)}
+  30%{opacity:1;transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .jiyun-reading-loading-dot{animation:none;opacity:.85}
 }
 </style>
 </body>
