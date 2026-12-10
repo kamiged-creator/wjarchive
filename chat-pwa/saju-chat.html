@@ -5799,9 +5799,15 @@ body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio-speed{
   width:48px;min-height:40px;padding:0;font-size:12px;
 }
 body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio-play{
-  flex:0 0 40px;width:40px;height:40px;min-height:40px;
-  border:1px solid rgba(224,188,139,.5);background:rgba(119,84,56,.74);
-  padding:0;justify-content:center;font-size:16px;
+  position:relative;isolation:isolate;
+  flex:0 0 44px;width:44px;height:44px;min-height:44px;
+  border:0;background:transparent;
+  padding:0;justify-content:center;font-size:13px;
+}
+body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio-play::before{
+  content:"";position:absolute;inset:6px;z-index:-1;pointer-events:none;
+  border:1px solid rgba(224,188,139,.5);border-radius:50%;
+  background:rgba(119,84,56,.74);
 }
 body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio.show-status .jiyun-reading-audio-status,
 body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio.has-error .jiyun-reading-audio-status{
