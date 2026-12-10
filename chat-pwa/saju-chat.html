@@ -1037,7 +1037,7 @@ body.jiyun-video-chat .chat-full .composer:not([hidden]){flex-direction:column!i
     <button type="button" id="araMusicActivationHint" class="ara-music-activation-hint" hidden aria-label="화면을 터치해 음악 시작">♪ 화면을 터치하면 음악이 시작돼요</button>
     <div class="jiyun-welcome-overlay" id="jiyunWelcomeOverlay" hidden aria-live="polite"></div>
     <div class="messages" id="messages" role="log" aria-label="체험 상담 대화" aria-live="polite"></div>
-    <header class="jiyun-report-top" id="jiyunReportTop" hidden><button type="button" id="jiyunReportClose">‹ <span>지윤 상담으로</span></button><strong>복작소 · 사주 결과</strong><span aria-hidden="true">✦</span></header>
+    <header class="jiyun-report-top" id="jiyunReportTop" hidden><button type="button" id="jiyunReportClose">‹ <span>지윤 상담으로</span></button><strong>복작소 · 사주 결과</strong><div id="jiyunHeaderAudio" class="jiyun-header-audio"></div></header>
     <div class="jiyun-report-bottom" id="jiyunReportBottom" hidden><button type="button" id="jiyunReportChat">🌸 지윤과 채팅 상담 이어가기 →</button></div>
     <button type="button" class="jiyun-report-reopen" id="jiyunReportReopen" hidden>📜 사주 결과 다시 보기</button>
     <div class="guided-quickbar" id="guidedQuickbar" aria-label="사주 질문 선택" hidden></div>
@@ -1797,11 +1797,11 @@ function updateJiyunSpeechUi(){
   const action=jiyunSpeechState==="speaking"?"일시정지":
     jiyunSpeechState==="paused"?"계속 듣기":"재생";
   play.disabled=!ready||loading;
-  regenerate.disabled=!ready||loading;
-  regenerate.title="2번 지윤 목소리로 음성을 새로 생성 (API 비용 발생)";
+  if(regenerate)regenerate.disabled=!ready||loading;
+  if(regenerate)regenerate.title="2번 지윤 목소리로 음성을 새로 생성 (API 비용 발생)";
   play.textContent=loading?"…":jiyunSpeechState==="speaking"?"Ⅱ":"▶";
   play.setAttribute("aria-label","지윤의 AI 음성 풀이 "+(loading?"생성 중":action));
-  play.setAttribute("title",loading?"AI 음성 생성 중":action);
+  play.setAttribute("title",loading?"AI 음성 생성 중":action+" · AI 생성 음성, 처음 생성 시 소액의 API 비용 발생");
   play.setAttribute("aria-pressed",String(active));
   const error=Boolean(jiyunSpeechNotice)&&/실패|못했|오류|확인|지원|초과|제한|지연/.test(jiyunSpeechNotice);
   status.textContent=!ready?"사주 풀이가 완성되면 들을 수 있어요.":
@@ -1811,7 +1811,7 @@ function updateJiyunSpeechUi(){
   panel.classList.toggle("show-status",loading||error||/다시 눌러/.test(jiyunSpeechNotice));
   const audio=jiyunSpeechAudioText===text?jiyunSpeechAudio:null;
   const ratio=audio&&Number.isFinite(audio.duration)&&audio.duration>0?audio.currentTime/audio.duration:0;
-  progress.style.width=Math.min(100,Math.round(ratio*100))+"%";
+  if(progress)progress.style.width=Math.min(100,Math.round(ratio*100))+"%";
 }
 function stopJiyunSpeech(notice=""){
   ++jiyunSpeechToken;
@@ -1952,15 +1952,20 @@ function makeJiyunReadingAudio(){
   regenerate.addEventListener("click",regenerateJiyunSpeech);
   const play=makeEl("button","jiyun-reading-audio-play","▶");
   play.type="button";play.setAttribute("aria-label","지윤의 AI 음성 풀이 재생");
-  play.addEventListener("click",toggleJiyunSpeech);
-  row.append(label,regenerate,speed,play);
+  play.addEventListener("click",()=>{
+    if(jiyunSpeechState==="idle"&&jiyunReadingForSpeech()&&jiyunSpeechAudioText!==jiyunReadingForSpeech()){
+      if(!window.confirm("AI 음성을 생성해 재생합니다. 소액의 API 비용이 발생할 수 있어요. 들으시겠어요?"))return;
+    }
+    toggleJiyunSpeech();
+  });
+  row.append(speed,play);
   const track=makeEl("div","jiyun-reading-audio-progress");
   track.setAttribute("aria-hidden","true");
   track.append(makeEl("div","jiyun-reading-audio-progress-fill"));
   const note=makeEl("small","jiyun-reading-audio-disclosure","AI 생성 음성 · ↻ 다시 만들면 소액의 API 비용이 발생합니다.");
   const status=makeEl("div","jiyun-reading-audio-status","사주 풀이가 완성되면 들을 수 있어요.");
   status.setAttribute("role","status");
-  panel.append(row,track,note,status);
+  panel.append(row,status);
   return panel;
 }
 
@@ -1970,6 +1975,8 @@ function syncJiyunReportUi(){
  document.body.classList.toggle("jiyun-report-open",show);
  $("jiyunTopicShortcuts").hidden=selected.id!=="jian"||show||!birthProfiles[birthKey()]||!sajuResultCache[birthKey()]?.messages?.length;
  $("jiyunReportTop").hidden=!show;
+ const audioSlot=$("jiyunHeaderAudio");
+ if(show&&!audioSlot.firstElementChild)audioSlot.append(makeJiyunReadingAudio());
  $("jiyunReportBottom").hidden=!show||!sajuResultCache[birthKey()]?.messages?.length;
  $("jiyunReportReopen").hidden=selected.id!=="jian"||show||!sajuResultCache[birthKey()]?.messages?.length;
  if(!show&&jiyunSpeechState!=="idle")stopJiyunSpeech();
@@ -2015,7 +2022,7 @@ function makeSajuChatResults(profiles,key){
     heading.append(makeEl("span","jiyun-report-inline-eyebrow","✦ BOKJAKSO · JIYUN READING ✦"));
     heading.append(makeEl("h1","","나의 재물·사업운"));
     heading.append(makeEl("p","","지윤 상담사가 전하는 나만의 사주 이야기"));
-    heading.append(makeJiyunReadingAudio());
+    // The audio controls are mounted in the fixed report header.
     root.append(heading);
   }
   const match=profiles.length===2,names=match?["본인","상대방"]:["본인"];
@@ -5767,6 +5774,47 @@ body.jiyun-report-open .jiyun-reading-audio{
 }
 body.jiyun-report-open .jiyun-reading-audio-progress{margin-top:4px}
 body.jiyun-report-open .jiyun-reading-audio-disclosure{margin-top:3px}
+</style>
+<style>
+/* Jiyun report: compact audio actions in place of the decorative header star. */
+body.jiyun-video-chat .chat-full > .jiyun-report-top{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:4px;padding-inline:10px;
+}
+body.jiyun-video-chat .jiyun-report-top #jiyunReportClose{
+  justify-self:start;white-space:nowrap;padding:0;gap:3px;
+}
+body.jiyun-video-chat .jiyun-report-top strong{
+  text-align:center;white-space:nowrap;
+}
+.jiyun-header-audio{justify-self:end;min-width:0}
+body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio{
+  position:relative;margin:0;padding:0;max-width:none;
+  border:0;background:transparent;border-radius:0;
+}
+body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio-row{
+  gap:3px;min-height:40px;
+}
+body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio-speed{
+  width:48px;min-height:40px;padding:0;font-size:12px;
+}
+body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio-play{
+  flex:0 0 40px;width:40px;height:40px;min-height:40px;
+  border:1px solid rgba(224,188,139,.5);background:rgba(119,84,56,.74);
+  padding:0;justify-content:center;font-size:16px;
+}
+body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio.show-status .jiyun-reading-audio-status,
+body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio.has-error .jiyun-reading-audio-status{
+  position:absolute!important;top:calc(100% + 10px);right:0;
+  width: min(250px,80vw)!important;padding:8px 10px!important;
+  border-radius:9px;background:#382b22;box-shadow:0 3px 12px #0006;
+  z-index:2;
+}
+@media(max-width:355px){
+  body.jiyun-video-chat .jiyun-report-top strong{font-size:12px}
+  body.jiyun-video-chat .jiyun-report-top #jiyunReportClose span{font-size:11px}
+  body.jiyun-report-open .jiyun-header-audio .jiyun-reading-audio-speed{width:42px}
+}
 </style>
 </body>
 </html>
