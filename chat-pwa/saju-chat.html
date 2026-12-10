@@ -2937,7 +2937,8 @@ function syncSajuScene(){
 /* Only Jiyun's conversational replies are spaced into readable paragraphs.
    Keep the exact answer text and history intact; report and birth steps are untouched. */
 function renderJiyunChatParagraphs(bubble,text){
-  const normalized=String(text||"").trim();
+  text=String(text||"").replace(/\*\*([^*\n]+)\*\*/g,"$1").replace(/__([^_\n]+)__/g,"$1").replace(/\*\*/g,"").replace(/^\s*#{1,6}\s+/gm,"");
+  const normalized=text.trim();
   if(normalized.length<90){bubble.textContent=text;return;}
   const existing=normalized.split(/\n\s*\n/).map(v=>v.trim()).filter(Boolean);
   let blocks=[];
@@ -5124,8 +5125,11 @@ body.jiyun-video-chat .chat-full .composer .composer-inner .send:disabled{
 /* Jiyun replies: airy, readable Korean paragraphs over the video.
    Only regular chat replies, not guided questions or the full-screen report. */
 body.jiyun-video-chat:not(.jiyun-report-open) .chat-full .messages .jiyun-chat-reply .bubble{
-  font-size:16px!important;
-  line-height:1.77!important;
+  font-size:15px!important;
+  line-height:1.52!important;
+  padding:8px 10px!important;
+  background:rgba(27,23,20,.55)!important;
+  border-radius:12px!important;
   letter-spacing:.005em;
   word-break:keep-all!important;
   overflow-wrap:break-word!important;
@@ -5140,7 +5144,7 @@ body.jiyun-video-chat:not(.jiyun-report-open) .chat-full .messages .jiyun-chat-r
   white-space:pre-wrap;
 }
 body.jiyun-video-chat:not(.jiyun-report-open) .chat-full .messages .jiyun-chat-reply .jiyun-chat-paragraph+.jiyun-chat-paragraph{
-  margin-top:13px;
+  margin-top:9px;
 }
 
 /* Jiyun opening only: seamless localized vignette for legible greetings.
