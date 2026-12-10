@@ -883,9 +883,8 @@
       .club-room-open .club-message-row .club-post{max-width:calc(100% - 46px)}
     }
 
-    /* Local, unsent text appears immediately and settles after the server
-       confirms it; failures return the text to the input field. */
-    .club-room-open .club-post.pending{opacity:.7}
+    /* The sending label is enough: even a cached renderer must keep full contrast. */
+    .club-room-open .club-post.pending{opacity:1}
     .club-room-open .club-post.pending time{font-style:italic}
 
     /* Only the approved club chat switches to an IME-first layout.
@@ -3255,7 +3254,7 @@
     <button type="button" id="clubDeletePhoto" class="danger" hidden>삭제</button>
   </div>
 </div>
-<script src="/club.js"></script>
+<script src="/club.js?v=20261210-club-contrast"></script>
 <script src="/magazine.js" defer></script>
 </body>
 </html>
