@@ -79,6 +79,8 @@ function isReady(){
 // Accept legacy Vercel KV names or the standard Upstash Marketplace variable names.
 function redisCredentials(){
   const candidates=[
+    [process.env.BOKJAKSO_KV_REST_API_URL,process.env.BOKJAKSO_KV_REST_API_TOKEN],
+    [process.env.BOKJAKSO_REST_API_URL,process.env.BOKJAKSO_REST_API_TOKEN],
     [process.env.KV_REST_API_URL,process.env.KV_REST_API_TOKEN],
     [process.env.UPSTASH_REDIS_REST_URL,process.env.UPSTASH_REDIS_REST_TOKEN]
   ];
