@@ -20,6 +20,14 @@
  const enterBtn=document.getElementById('clubEnterBtn');
  const leaveBtn=document.getElementById('clubLeaveBtn');
  const onlineCount=document.getElementById('clubOnlineCount');
+ function showClubPresence(total=null){
+   const ready=Number.isFinite(total);
+   const value=ready?total+'명':'—';
+   const label=ready?'접속 '+value:'접속 확인 중';
+   onlineCount.toggleAttribute('data-ready',ready);
+   if(onlineCount.firstElementChild.textContent!==label)onlineCount.firstElementChild.textContent=label;
+   onlineCount.lastElementChild.textContent=value;
+ }
  const noticePanel=document.getElementById('clubNotice');
  const noticeToggle=document.getElementById('clubNoticeToggle');
  const noticeDetails=document.getElementById('clubNoticeDetails');
@@ -73,11 +81,11 @@
      const data=await request('presence');
      if(generation===roomGeneration&&clubIsVisible()){
        const total=Math.max(0,Number(data.onlineCount)||0);
-       onlineCount.textContent='🟢 접속 '+total+'명';
+       showClubPresence(total);
      }
    }catch(err){
      if(generation===roomGeneration&&clubIsVisible()){
-       onlineCount.textContent='접속 확인 중';
+       showClubPresence();
        if(err.statusCode===401||err.statusCode===403)refresh();
      }
    }finally{presenceBusy=false;}
@@ -700,7 +708,7 @@
      clubPanel.classList.add('club-room-open');
      document.body.classList.add('club-chat-open');
      updateClubReturnButton();
-     onlineCount.textContent='접속 확인 중';
+     showClubPresence();
      confirmedRows=Array.isArray(data.messages)?data.messages:[];
      optimisticMessage=null;
      lastRenderKey='';

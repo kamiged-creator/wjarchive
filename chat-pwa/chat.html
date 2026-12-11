@@ -1031,14 +1031,21 @@
 
     /* Keep private-room tools compact; never show them in public chat rooms. */
     .club-room-open .club-chat-top{display:none!important}
-    .club-room-open .club-room-toolbar{
-      display:flex;justify-content:space-between;align-items:center;gap:8px;
-      margin:0 0 9px;min-height:38px;
-    }
     .club-room-open .club-online-count{
-      display:inline-flex;align-items:center;gap:5px;
+      position:relative;display:inline-flex;align-items:center;gap:4px;
       font-size:12px;line-height:1.3;font-weight:750;color:var(--muted);
       white-space:nowrap;
+    }
+    .club-room-open .club-online-count::before{
+      content:"";width:7px;height:7px;flex:0 0 7px;
+      border-radius:50%;background:currentColor;
+    }
+    .club-room-open .club-online-count[data-ready]::before{
+      background:#22c55e;
+    }
+    .club-room-open .club-online-announcement{
+      position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+      overflow:hidden;clip-path:inset(50%);white-space:nowrap;
     }
     .club-room-open .club-room-toolbar-buttons{
       display:flex;align-items:center;gap:7px;margin-left:auto;
@@ -1067,9 +1074,7 @@
     }
     .club-room-open .club-room-menu button:hover{background:var(--bg)}
     @media(max-width:560px){
-      .club-room-open .club-room-toolbar{min-height:36px;margin-bottom:7px}
       .club-room-open .club-more-button{min-height:38px}
-      body:not(.chat-active).club-chat-open.club-input-focused .club-room-toolbar{display:none}
     }
 
     /* Club chat: a single familiar top row replaces the generic page header. */
@@ -1102,12 +1107,6 @@
     body:not(.chat-active).club-chat-open #clubPanel.club-room-open .club-more-button{
       width:40px;min-height:40px;
     }
-    body:not(.chat-active).club-chat-open #clubPanel.club-room-open .club-room-toolbar{
-      display:flex;align-items:center;min-height:22px;margin:0 0 7px;
-      /* Align the green online indicator with the left arrow tip. */
-      padding-left:16px;
-    }
-    body:not(.chat-active).club-chat-open #clubPanel.club-room-open .club-online-count{font-size:13px}
     body:not(.chat-active).club-chat-open .club-chat-back:focus-visible{
       outline:3px solid var(--accent);outline-offset:2px;
     }
@@ -1117,9 +1116,6 @@
       }
       body:not(.chat-active).club-chat-open.club-input-focused #clubPanel.club-room-open .club-chat-top{
         display:flex!important;min-height:40px;margin-bottom:4px;
-      }
-      body:not(.chat-active).club-chat-open.club-input-focused #clubPanel.club-room-open .club-room-toolbar{
-        display:none!important;
       }
     }
     @media(max-width:370px){
@@ -1353,12 +1349,12 @@
           </button>
           <h2>복작소 클럽</h2>
           <div class="club-room-toolbar-buttons">
+            <span class="club-online-count" id="clubOnlineCount" role="status" aria-live="polite" aria-atomic="true">
+              <span class="club-online-announcement">접속 확인 중</span><span aria-hidden="true">—</span>
+            </span>
             <button class="club-invite-button" id="clubInviteBtn" type="button" aria-label="클럽 가입 초대 링크 공유">초대하기</button>
             <button class="club-more-button club-theme-toggle" id="clubThemeToggle" type="button" aria-label="다크모드로 전환" title="다크모드로 전환">☾</button>
           </div>
-        </div>
-        <div class="club-room-toolbar" aria-label="클럽 접속 상태">
-          <span class="club-online-count" id="clubOnlineCount" role="status" aria-live="polite">접속 확인 중</span>
         </div>
         <section class="club-notice" id="clubNotice" aria-label="복작소 클럽 공지사항" hidden>
           <button class="club-notice-toggle" id="clubNoticeToggle" type="button" aria-expanded="false" aria-controls="clubNoticeDetails">
@@ -3264,7 +3260,7 @@
     <button type="button" id="clubDeletePhoto" class="danger" hidden>삭제</button>
   </div>
 </div>
-<script src="/club.js?v=20261211-club-clean"></script>
+<script src="/club.js?v=20261211-club-presence"></script>
 <script src="/magazine.js" defer></script>
 </body>
 </html>
