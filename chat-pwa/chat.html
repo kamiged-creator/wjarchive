@@ -881,6 +881,11 @@
       .club-room-open .club-message-row{gap:8px}
       .club-room-open .club-post-avatar{width:38px;height:38px;flex-basis:38px}
       .club-room-open .club-message-row .club-post{max-width:calc(100% - 46px)}
+      /* Leave breathing room around long outgoing text on phones. */
+      .club-room-open .club-message-row.mine{container-type:inline-size}
+      .club-room-open .club-message-row.mine .club-post.mine > p{
+        max-width:min(100%,77cqw);
+      }
     }
 
     /* The sending label is enough: even a cached renderer must keep full contrast. */
