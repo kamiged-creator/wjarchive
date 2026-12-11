@@ -506,10 +506,11 @@
      const messageRow=document.createElement('div');
      messageRow.className='club-message-row';
      if(row.isMine===true)messageRow.classList.add('mine');
+     if(grouped)messageRow.classList.add('club-message-continuation');
      const avatar=document.createElement('span');
      avatar.className='club-post-avatar';
      if(grouped){
-       // Reserve the same horizontal space so consecutive bubbles line up.
+       // Keep a smaller side gutter without repeating the portrait.
        avatar.style.visibility='hidden';
        avatar.style.height='0';
        avatar.setAttribute('aria-hidden','true');
@@ -551,7 +552,10 @@
      if(row.pending!==true&&Number.isFinite(messageTime))time.dateTime=date.toISOString();
      const body=document.createElement('p');
      body.textContent=row.body||'';
-     if(row.isMine!==true)meta.append(name);
+     if(row.isMine!==true){
+       if(grouped)article.setAttribute('aria-label',name.textContent);
+       else meta.append(name);
+     }
      meta.append(time);
      article.append(meta);
      if(row.imageUrl&&(/^https:\/\//i.test(row.imageUrl)||(row.pending===true&&row.imageUrl.startsWith('blob:')))){
