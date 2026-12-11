@@ -526,7 +526,7 @@
      const name=document.createElement('strong');
      name.textContent=row.nickname||'회원';
      const time=document.createElement('time');
-     time.textContent=row.pending===true?'보내는 중…':
+     time.textContent=row.pending===true?'\u00a0':
        (Number.isNaN(date.getTime())?'':date.toLocaleString('ko-KR',{
          month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'
        }));
