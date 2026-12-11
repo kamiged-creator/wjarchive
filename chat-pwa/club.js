@@ -475,6 +475,9 @@
    const roomDayLabel=new Intl.DateTimeFormat('ko-KR',{
      timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'long'
    });
+   const roomTime=new Intl.DateTimeFormat('ko-KR',{
+     timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit',hour12:true
+   });
    for(const row of items){
      const date=new Date(row.created_at);
      const messageTime=row.created_at?date.getTime():NaN;
@@ -544,9 +547,8 @@
      name.textContent=row.nickname||'회원';
      const time=document.createElement('time');
      time.textContent=row.pending===true?'\u00a0':
-       (Number.isNaN(date.getTime())?'':date.toLocaleString('ko-KR',{
-         month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'
-       }));
+       (Number.isFinite(messageTime)?roomTime.format(date):'');
+     if(row.pending!==true&&Number.isFinite(messageTime))time.dateTime=date.toISOString();
      const body=document.createElement('p');
      body.textContent=row.body||'';
      if(row.isMine!==true)meta.append(name);
