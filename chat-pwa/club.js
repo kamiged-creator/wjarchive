@@ -20,6 +20,87 @@
  const enterBtn=document.getElementById('clubEnterBtn');
  const leaveBtn=document.getElementById('clubLeaveBtn');
  const onlineCount=document.getElementById('clubOnlineCount');
+ const onlinePanel=document.getElementById('clubOnlinePanel');
+ const onlineClose=document.getElementById('clubOnlineClose');
+ const onlineFeedback=document.getElementById('clubOnlineFeedback');
+ const onlineList=document.getElementById('clubOnlineList');
+ let onlineListEpoch=0,onlineListBusy=false,onlineListKey='';
+ function closeOnlineList(restoreFocus=false){
+   if(onlinePanel.hidden)return;
+   onlineListEpoch++;
+   onlineListBusy=false;
+   onlineListKey='';
+   onlinePanel.hidden=true;
+   onlineCount.setAttribute('aria-expanded','false');
+   onlineList.replaceChildren();
+   if(restoreFocus)onlineCount.focus();
+ }
+ function renderOnlineList(members){
+   const key=JSON.stringify(members);
+   if(onlineListKey===key)return;
+   onlineListKey=key;
+   onlineList.replaceChildren();
+   onlineFeedback.hidden=members.length>0;
+   onlineFeedback.textContent=members.length?'':'현재 접속 중인 회원이 없어요.';
+   for(const member of members){
+     const row=document.createElement('li');
+     const avatar=document.createElement('span');
+     avatar.className='club-online-avatar';
+     avatar.setAttribute('aria-hidden','true');
+     avatar.textContent='👤';
+     if(typeof member.avatarUrl==='string'&&/^https:\/\//i.test(member.avatarUrl)){
+       const photo=document.createElement('img');
+       photo.alt='';photo.referrerPolicy='no-referrer';photo.loading='lazy';
+       photo.addEventListener('error',()=>{avatar.textContent='👤';},{once:true});
+       avatar.replaceChildren(photo);
+       photo.src=member.avatarUrl;
+     }
+     const name=document.createElement('span');
+     name.textContent=member.nickname||'클럽 회원';
+     row.append(avatar,name);
+     if(member.isMe===true){
+       const self=document.createElement('span');
+       self.className='club-online-me';self.textContent='나';row.append(self);
+     }
+     onlineList.append(row);
+   }
+ }
+ async function refreshOnlineList(){
+   if(onlinePanel.hidden||!clubIsVisible()||onlineListBusy)return;
+   onlineListBusy=true;
+   const epoch=onlineListEpoch;
+   try{
+     const data=await request('presence-list');
+     if(epoch!==onlineListEpoch||onlinePanel.hidden||!clubIsVisible())return;
+     if(!Array.isArray(data.members))throw new Error('presence list unavailable');
+     renderOnlineList(data.members);
+   }catch(err){
+     if(epoch!==onlineListEpoch||onlinePanel.hidden||!clubIsVisible())return;
+     onlineListKey='';onlineList.replaceChildren();
+     onlineFeedback.hidden=false;
+     onlineFeedback.textContent='접속 목록을 불러오지 못했어요.';
+     if(err.statusCode===401||err.statusCode===403)refresh();
+   }finally{
+     if(epoch===onlineListEpoch)onlineListBusy=false;
+   }
+ }
+ onlineCount.addEventListener('click',()=>{
+   if(!onlinePanel.hidden){closeOnlineList(true);return;}
+   if(!clubIsVisible())return;
+   onlineFeedback.hidden=false;onlineFeedback.textContent='확인 중…';
+   onlinePanel.hidden=false;
+   onlineCount.setAttribute('aria-expanded','true');
+   onlineClose.focus();
+   refreshOnlineList();
+ });
+ onlineClose.addEventListener('click',()=>closeOnlineList(true));
+ document.addEventListener('pointerdown',event=>{
+   if(!onlinePanel.hidden&&!onlinePanel.contains(event.target)&&!onlineCount.contains(event.target))closeOnlineList();
+ });
+ document.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&!onlinePanel.hidden){event.preventDefault();closeOnlineList(true);}
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)closeOnlineList();});
  function showClubPresence(total=null){
    const ready=Number.isFinite(total);
    const value=ready?total+'명':'—';
@@ -65,6 +146,7 @@
    !document.body.classList.contains('chat-active')&&
    clubTab.getAttribute('aria-selected')==='true';
  function leavePresence(){
+   closeOnlineList();
    if(!sharedProfile)return;
    // Same profile-token verification as every other club action.
    fetch('/api/store-inquiries',{
@@ -82,6 +164,7 @@
      if(generation===roomGeneration&&clubIsVisible()){
        const total=Math.max(0,Number(data.onlineCount)||0);
        showClubPresence(total);
+       if(!onlinePanel.hidden)refreshOnlineList();
      }
    }catch(err){
      if(generation===roomGeneration&&clubIsVisible()){
