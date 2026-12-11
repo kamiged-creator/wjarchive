@@ -880,8 +880,8 @@
     @media(max-width:560px){
       .club-room-open .club-message-row{gap:8px}
       .club-room-open .club-post-avatar{width:38px;height:38px;flex-basis:38px}
-      /* Keep a smaller right gutter when an outgoing portrait is hidden. */
-      .club-room-open .club-message-row.mine > .club-post-avatar[aria-hidden="true"]{
+      /* Leave a smaller side gutter when a repeated portrait is hidden. */
+      .club-room-open .club-message-row > .club-post-avatar[aria-hidden="true"]{
         width:28px;flex-basis:28px;
       }
       .club-room-open .club-message-row .club-post{max-width:calc(100% - 46px)}
