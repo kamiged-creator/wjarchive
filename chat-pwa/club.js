@@ -684,7 +684,8 @@
      frame=0;
      if(!active||generation!==roomGeneration||pane.hidden||
         clubTab.getAttribute('aria-selected')!=='true')return;
-     feed.scrollTop=feed.scrollHeight;
+     const bottom=Math.max(0,feed.scrollHeight-feed.clientHeight);
+     if(Math.abs(feed.scrollTop-bottom)>1)feed.scrollTop=bottom;
    };
    const queueSnap=()=>{
      if(!active||frame)return;
@@ -699,9 +700,10 @@
      observeChildren();
      queueSnap();
    }):null;
+   sizes?.observe(feed);
    observeChildren();
    mutations?.observe(feed,{childList:true});
-   const timers=[80,200,500,1000,2000,4000,7000].map(delay=>setTimeout(queueSnap,delay));
+   const timers=sizes?[]:[80,200,500].map(delay=>setTimeout(queueSnap,delay));
    const stopTimer=setTimeout(stopEntryFollow,10000);
    entryFollowCleanup=()=>{
      active=false;
@@ -710,7 +712,7 @@
      if(frame)cancelAnimationFrame(frame);
    };
    snap();
-   requestAnimationFrame(()=>{snap();requestAnimationFrame(snap)});
+   queueSnap();
  }
  // Manual interaction with history also wins over a delayed send acknowledgment.
  let historyInteraction=0;
@@ -769,8 +771,7 @@
    enterBtn.disabled=true;
    status.textContent='정회원 승인 상태를 확인하고 있어요…';
    try{
-     // On a new backend this combines the approval check and message list.
-     // Older backends safely fall back to the original two-request sequence.
+     // Fetch the notice before painting so it cannot shift the first messages.
      let data;
      try{
        data=await request('enter');
@@ -786,6 +787,12 @@
      }
      renderMembership(data.status);
      if(data.status!=='approved')return;
+     if(!Object.prototype.hasOwnProperty.call(data,'notice')){
+       // A previous backend may briefly be serving the API during deployment.
+       const result=await request('notice').catch(()=>null);
+       data.notice=result?.notice||null;
+     }
+     showClubNotice(data.notice);
      landing.hidden=true;
      pane.hidden=false;
      clubPanel.classList.add('club-room-open');
@@ -797,7 +804,6 @@
      lastRenderKey='';
      renderMessages(true);
      scrollLatestOnEntry();
-     loadClubNotice();
      updatePresence();
      // Do not force-open the virtual keyboard on mobile just for entering a room.
      if(!pane.hidden&&window.matchMedia('(pointer: fine)').matches)input.focus({preventScroll:true});
