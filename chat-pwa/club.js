@@ -437,6 +437,11 @@
      feed.scrollTo({top:feed.scrollHeight,behavior:'smooth'});
    }else feed.scrollTop=feed.scrollHeight;
  }
+ const CLUB_GROUP_WINDOW_MS=5*60*1000;
+ function clubGroupAuthor(row){
+   if(row.isMine===true)return 'self';
+   return Number.isInteger(row.authorGroup)&&row.authorGroup>0?'member:'+row.authorGroup:null;
+ }
  function renderMessages(forceBottom=false,smooth=false){
    if(pane.hidden)return;
    const items=confirmedRows.slice();
@@ -448,7 +453,7 @@
    const ownPortrait=sharedProfile?sharedProfile.avatar_url||'':
      (localStorage.getItem('bokjaksoChatSharedProfileDeletedV1')==='yes'?'':null);
    const key=JSON.stringify([ownPortrait,items.map(row=>[row.id||'',row.nickname||'',row.body||'',
-     row.created_at||'',row.avatarUrl||'',row.imageUrl||'',row.isMine===true,row.pending===true])]);
+     row.created_at||'',row.avatarUrl||'',row.imageUrl||'',row.isMine===true,row.pending===true,row.authorGroup||null])]);
    if(key===lastRenderKey){
      if(forceBottom)scrollClubLatest(smooth);
      return;
@@ -462,7 +467,7 @@
      empty.textContent='첫 인사를 남겨보세요.';
      feed.appendChild(empty);
    }
-   let previousDay='';
+   let previousDay='',previousAuthor=null,previousMessageTime=NaN;
    // All visitors see club dates in Korean Standard Time.
    const roomDay=new Intl.DateTimeFormat('sv-SE',{
      timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'
@@ -472,8 +477,15 @@
    });
    for(const row of items){
      const date=new Date(row.created_at);
-     if(Number.isFinite(date.getTime())){
-       const day=roomDay.format(date);
+     const messageTime=row.created_at?date.getTime():NaN;
+     const day=Number.isFinite(messageTime)?roomDay.format(date):'';
+     const author=clubGroupAuthor(row);
+     const gap=messageTime-previousMessageTime;
+     const grouped=Boolean(author&&day&&day===previousDay&&author===previousAuthor&&
+       gap>=0&&gap<=CLUB_GROUP_WINDOW_MS);
+     previousAuthor=author;
+     previousMessageTime=messageTime;
+     if(day){
        if(day!==previousDay){
          const divider=document.createElement('div');
          divider.className='club-date-divider';
@@ -493,7 +505,12 @@
      if(row.isMine===true)messageRow.classList.add('mine');
      const avatar=document.createElement('span');
      avatar.className='club-post-avatar';
-     avatar.setAttribute('aria-label',(row.isMine===true?'내':(row.nickname||'회원'))+' 프로필 사진');
+     if(grouped){
+       // Reserve the same horizontal space so consecutive bubbles line up.
+       avatar.style.visibility='hidden';
+       avatar.style.height='0';
+       avatar.setAttribute('aria-hidden','true');
+     }else avatar.setAttribute('aria-label',(row.isMine===true?'내':(row.nickname||'회원'))+' 프로필 사진');
      // For my own messages, the just-saved shared profile is authoritative.
      // Message rows can still carry the older avatar URL for a short time.
      // For other members, use the verified avatar URL from the server.
@@ -503,7 +520,7 @@
          ? null : row.avatarUrl;
      const candidate=ownPhoto;
      const avatarUrl=typeof candidate==='string'&&/^https:\/\//i.test(candidate)?candidate:'';
-     if(avatarUrl){
+     if(!grouped&&avatarUrl){
        const portrait=document.createElement('img');
        portrait.src=avatarUrl;
        portrait.alt='';
@@ -514,7 +531,7 @@
          avatar.textContent='👤';
        },{once:true});
        avatar.appendChild(portrait);
-     }else{
+     }else if(!grouped){
        avatar.textContent='👤';
      }
      const article=document.createElement('article');
